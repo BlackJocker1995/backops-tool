@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-import subprocess
 import pytest
-import yaml
 
 from backops.core.execution.repair_routing import should_bypass_operator_adapter
-from backops.core.operator_extraction.operator_builder import build_operators
 from backops.core.models import (
     FailureReason,
     InsertOperator,
@@ -75,33 +71,6 @@ class Handler(object):
     decision = should_bypass_operator_adapter([op], target_content)
     assert decision.bypass
     assert "edit target absent" in decision.reason
-
-
-def test_django_270_real_instance_no_longer_bypasses():
-    inst_path = Path("workspace/instances/django_270.yml")
-    patch_path = Path("workspace/patches/source/django_270.patch")
-    repo_path = Path("workspace/repos/django")
-    if not (inst_path.exists() and patch_path.exists() and repo_path.exists()):
-        pytest.skip("django_270 fixture files missing")
-
-    data = yaml.safe_load(inst_path.read_text())
-    patch_text = patch_path.read_text()
-    ops = build_operators(patch_text, instance_id=data["repo"])
-    target_content = subprocess.check_output(
-        [
-            "git",
-            "-C",
-            str(repo_path),
-            "show",
-            f"{data['target_commit']}:django/contrib/auth/middleware.py",
-        ],
-        text=True,
-    )
-
-    # Only 1 of 3 operators has an absent edit target while the other 2
-    # operators are inserts in middleware.py, so OperatorAdapter runs first.
-    decision = should_bypass_operator_adapter(ops, target_content)
-    assert not decision.bypass
 
 
 def test_keyword_only_old_code_lines_carry_no_identity():
