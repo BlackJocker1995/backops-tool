@@ -1,0 +1,45 @@
+# Copy to provider.yml in the repository root (git-ignored) or pass a path with
+# --provider-yml. The file is read only when a migration reaches an LLM repair
+# stage. Select a block with `backops migrate --provider <name>`; without
+# --model, the block's `model` (or the provider default) is used.
+
+# Any OpenAI-compatible server (vLLM, SGLang, ...). Without `model`, the first
+# entry of GET <url>/models is used.
+vllm:
+  url: http://127.0.0.1:8000/v1
+  api_key: EMPTY
+  # model: Qwen/Qwen3-Coder-30B
+  # stream: false
+
+openai:
+  api_key: YOUR_KEY
+  # base_url: https://api.openai/v1
+  # organization: YOUR_ORGANIZATION
+  # model: gpt-4o
+  models:
+    # Sampling for every model of this block.
+    default:
+      temperature: 0.7
+    # A model block may carry profiles; --model "<model>:<profile>" selects one.
+    # o3-mini:
+    #   profiles:
+    #     low:
+    #       reasoning_effort: low
+
+gemini:
+  api_key: YOUR_KEY
+  # model: gemini-2.0-flash-001
+
+deepseek:
+  api_key: YOUR_KEY
+  # model: deepseek-chat
+
+glm:
+  api_key: YOUR_KEY
+  # base_url: https://api.z.ai/api/coding/paas/v4
+  # model: glm-5.3-flash
+
+# Sampling keys understood inside `models` blocks: temperature, top_p, top_k,
+# presence_penalty, frequency_penalty, min_p, repetition_penalty,
+# enable_thinking, preserve_thinking, reasoning_effort, thinking_budget,
+# max_tokens, max_completion_tokens, seed.

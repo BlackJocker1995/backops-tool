@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Install the checkers used by the existence tests
+        env:
+          TOOLS: ${{ runner.temp }}/backops-tools
+        run: |
+          npm install --prefix "$TOOLS/node" pyright typescript @types/node
+          ln -s "$JAVA_HOME" "$TOOLS/jdk"
+          echo "BACKOPS_TOOLS_DIR=$TOOLS" >> "$GITHUB_ENV"
+      - name: Sync
+        run: uv sync --extra test --python "${{ matrix.python-version }}"
+      - name: Lint
+        run: uv run --no-sync ruff check .
+      - name: Test
+        run: uv run --no-sync pytest tests/ -q

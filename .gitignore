@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+provider.yml
+*.agno.log
+.pdm-build/
+.venv*/
+workspace/

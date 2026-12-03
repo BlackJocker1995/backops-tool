@@ -1,0 +1,80 @@
+[project]
+name = "backops"
+version = "0.1.0"
+description = "Backport a commit or patch onto another git ref: deterministic semantic operators first, LLM repair only when needed."
+authors = [
+    {name = "rainn", email = "ruidonghanxd@outlook.com"},
+]
+maintainers = [
+    {name = "PortGPT Team", email = "ruidonghanxd@outlook.com"},
+]
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+keywords = [
+    "patch",
+    "backport",
+    "cherry-pick",
+    "git",
+    "llm",
+    "automation",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Version Control",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+dependencies = [
+    "openai>=1.0.0",
+    "google-genai>=1.0.0",
+    "GitPython>=3.1.46",
+    "PyYAML>=6.0.1",
+    "loguru>=0.7.0",
+    "tree-sitter>=0.25.2",
+    "tree-sitter-python>=0.25.0",
+    "tree-sitter-javascript>=0.25.0",
+    "tree-sitter-typescript>=0.23.2",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-c>=0.24.1",
+    "pydantic>=2.0.0",
+    "requests>=2.28.0",
+    "agno>=3.1.11,<4",
+    "packaging>=24.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.urls]
+Homepage = "https://github.com/BlackJocker1995/backops-tool"
+Repository = "https://github.com/BlackJocker1995/backops-tool"
+Issues = "https://github.com/BlackJocker1995/backops-tool/issues"
+
+[project.scripts]
+backops = "backops.migrate_cli:main"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0.0",
+]
+
+[tool.pdm.build]
+includes = ["backops", "shared"]
+excludes = ["shared/checkpatch/.checkpatch-camelcase.*"]
+
+[tool.ruff.lint]
+# The rule set ruff 0.15 enabled by default; newer ruff releases widen the defaults.
+select = ["E4", "E7", "E9", "F"]
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.8",
+]
