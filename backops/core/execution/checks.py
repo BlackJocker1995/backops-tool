@@ -557,10 +557,10 @@ class ObjectCompileCheck(Check):
         return failures
 
     def gate_payload(self, paths: Sequence[str]) -> dict[str, Any]:
-        """``{"enabled", "files"}`` over *paths*' records — the compile-axis
-        vocabulary of the Linux FL scoring. ``enabled`` is ``False`` when none
-        of *paths* has a record (a patch touching only files the gate cannot
-        compile, such as assembly): not compiled is not passed."""
+        """``{"enabled", "files"}`` over *paths*' object-compile records.
+        ``enabled`` is ``False`` when none of *paths* has a record (a patch
+        touching only files the gate cannot compile, such as assembly): not
+        compiled is not passed."""
         files = [self.records[path] for path in paths if path in self.records]
         return {"enabled": bool(files), "files": files}
 

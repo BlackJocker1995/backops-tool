@@ -6,27 +6,6 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, fields
 from typing import Any
 
-# Published USD prices per 1M tokens as (input, cached_input, output).
-# Cached input is billed at the full input price when a provider discount
-# is unknown, so the estimate errs on the expensive side.
-MODEL_PRICES_PER_1M: dict[str, tuple[float, float, float]] = {
-    "qwen3-coder-30b-a3b": (0.07, 0.07, 0.28),
-    "qwen3-coder_30b": (0.07, 0.07, 0.28),
-    "qwen3.6-35b-a3b": (0.10, 0.05, 0.90),
-    "gpt-6.1-terra": (1.00, 0.05, 5.00),
-}
-
-
-def model_token_prices(model: str | None) -> tuple[float, float, float] | None:
-    """Look up known (input, cached_input, output) prices for a model name."""
-    if not model:
-        return None
-    needle = model.strip().lower()
-    for key, prices in MODEL_PRICES_PER_1M.items():
-        if key in needle:
-            return prices
-    return None
-
 
 def _field(value: object, name: str):
     if isinstance(value, Mapping):

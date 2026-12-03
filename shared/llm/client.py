@@ -74,9 +74,7 @@ def _normalize_openai_model_id(model_name: str) -> str:
 
 def _is_openai_reasoning_model(model_name: str) -> bool:
     name = model_name.lower().split("/")[-1].split(":")[0]
-    return name.startswith(("o1", "o3", "o4", "gpt-5", "gpt-6")) or any(
-        family in name for family in ("luna", "sol", "terra")
-    )
+    return name.startswith(("o1", "o3", "o4", "gpt-5", "gpt-6"))
 
 
 def _is_openai_responses_model(model_name: str) -> bool:
@@ -167,13 +165,10 @@ def _build_vllm(
     key = getattr(provider, "api_key", "") or "EMPTY"
     model = model or _vllm_detect_model(provider.url, key)
     if getattr(provider, "name", "") == "omp":
-        # The omp gateway serves the OpenAI catalog (openai-codex upstream):
-        # expand short ids like 6.1-terra to gpt-6.1-terra, as the OpenAI
-        # builder does; the gateway answers "Unknown model" for the short form.
+        # Expand short numeric-prefixed model ids (e.g. 5.4 -> gpt-5.4).
         model = _normalize_openai_model_id(model)
     resolved = _resolve_sampling(provider, model)
-    # ":profile" selects a sampling block only; the endpoint gets the base id
-    # (the omp gateway answers "Unknown model" for a suffixed id).
+    # ":profile" selects a sampling block only; the endpoint gets the base id.
     served_id = model.split(":")[0]
     body = {
         key: resolved[key]

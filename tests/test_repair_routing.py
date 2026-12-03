@@ -46,9 +46,9 @@ def calculate(a, b):
 def test_edit_target_absent_replace_bypasses_operator_adapter():
     target_content = """
 class Handler(object):
-    def handle(self, request):
+    def handle(self, event):
         try:
-            val = request.META['KEY']
+            val = event.headers['KEY']
         except KeyError:
             return
         do_something(val)
@@ -57,14 +57,14 @@ class Handler(object):
     op = ReplaceOperator(
         file_path="handler.py",
         text=TextLevel(
-            pre_context="if request.user.is_authenticated():",
+            pre_context="if event.session.is_active():",
             old_code="""                try:
-                    stored_backend = load_backend(session.get('KEY'))
-                    if isinstance(stored_backend, RemoteBackend):
-                        logout(request)
+                    provider = lookup_provider(state.get('KEY'))
+                    if isinstance(provider, ExternalProvider):
+                        disconnect(event)
                 except ImportError:
-                    logout(request)""",
-            new_code="                self.remove_user(request)",
+                    disconnect(event)""",
+            new_code="                self.reset_client(event)",
             post_context="            return\n        do_something(val)",
         ),
     )

@@ -70,7 +70,7 @@ class PipelineInput(Protocol):
 
 @dataclass(frozen=True)
 class StageConfig:
-    """Enabled/disabled pipeline stages for ablation or deterministic-only runs."""
+    """Enabled/disabled pipeline stages for selective or deterministic-only runs."""
 
     file_remapper: bool = True
     dependency_order: bool = True

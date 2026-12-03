@@ -609,7 +609,6 @@ def test_pipeline_executes_file_groups_in_dependency_order(
     )
     p = _pipeline(tmp_path, disabled=disabled)
     p._model = "test"
-    p._instances_dir = p._patches_dir = None
     p._target_file_provider = p._build_default_target_file_provider()
     p._extractor = SimpleNamespace(mine=lambda *args: [consumer, producer])
     p._file_remapper = SimpleNamespace(
@@ -685,7 +684,6 @@ def test_unmapped_disk_only_path_stays_unresolved_in_pipeline(tmp_path, monkeypa
     patch = "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-x = 1\n+x = 2\n"
     p = _pipeline(tmp_path)
     p._model = "test"
-    p._instances_dir = p._patches_dir = None
     p._target_file_provider = p._build_default_target_file_provider()
     p._extractor = SimpleNamespace(mine=lambda *args: [edit])
     p._file_remapper = FilePathRemapper(tmp_path, SimpleNamespace(), "test")

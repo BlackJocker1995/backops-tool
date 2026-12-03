@@ -17,12 +17,10 @@ from shared.patch.diff_hunks import scan_hunks
 def is_test_path(file_path: str) -> bool:
     """Return whether ``file_path`` lives under a test directory.
 
-    The benchmark verification strips every such file from a predicted
-    patch, so every stage that filters patches must classify the same
-    paths. A path segment (split on ``/`` or ``\\``) equal to ``test`` or
-    ``tests`` marks a test directory; matching is case-insensitive and
-    never fires on a basename that merely contains the substring (e.g.
-    ``lib/contest.js``).
+    Every stage that filters patches classifies test directories the same way.
+    A path segment (split on ``/`` or ``\\``) equal to ``test`` or ``tests``
+    marks a test directory; matching is case-insensitive and never fires on a
+    basename that merely contains the substring (e.g. ``lib/contest.js``).
     """
     if not file_path:
         return False
@@ -34,15 +32,11 @@ def is_test_path(file_path: str) -> bool:
 # matching these names/extensions is dropped from the backport patch
 # (upstream commits touch them but they are irrelevant noise). We do NOT
 # whitelist source extensions per ecosystem — real backports span multiple
-# languages (e.g. Django admin JS/CSS in a pypi fix, npm .d.ts).
+# languages (e.g. admin JS/CSS in a Python fix, .d.ts declarations in npm).
 #
-# Curated from the three configured ecosystems' upstream diffs:
-#   release notes/changelogs, packaging metadata (not setup.py — that's source),
-#   keystores, playground/fixture blobs. XML is NOT listed: BackportBench
-#   evaluation keeps it (it only strips blocks whose header contains "test"),
-#   and tasks like uaa_795 carry the real fix in runtime Spring XML
-#   (server/src/main/resources/login-ui.xml); dropping it produced patches
-#   that applied cleanly while omitting the fix.
+# Covers release notes/changelogs, packaging metadata (not setup.py — that's
+# source), keystores, and playground/fixture blobs. XML is NOT listed because
+# runtime configuration XML can carry the actual fix.
 #
 # Single source shared with shared.patch.source_patch (extraction input
 # filtering); the split/apply path below extends it with
@@ -53,7 +47,7 @@ NON_SOURCE_EXTENSIONS: frozenset[str] = frozenset(
         ".rst",
         ".md",
         ".mdx",
-        # Release notes / changelogs (Django ships these as .txt).
+        # Release notes / changelogs (some projects ship these as .txt).
         ".txt",
         # Packaging / project metadata that is not runtime source.
         ".cfg",

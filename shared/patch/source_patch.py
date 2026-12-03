@@ -1,9 +1,7 @@
 """Resolve and filter the source patch for a backport target.
 
-Prefers ``git show <commit>`` from the local object store (ground truth),
-then strips test files and docs/config artifacts. Shared by the backops
-pipeline and the baseline runners so that every runner resolves the same
-input from an instance.
+Prefers ``git show <commit>`` from the local object store, then strips test
+files and docs/config artifacts.
 """
 
 from __future__ import annotations
@@ -40,10 +38,9 @@ def is_test_file(path: str, ecosystem: str) -> bool:
     """Return whether *path* is a test file.
 
     The shared test-directory rule
-    (:func:`shared.patch.patch_ops.is_test_path`) always applies: whatever
-    the benchmark strips from a predicted patch must also be excluded from
-    the extraction input. Ecosystem rules only add basename conventions the
-    directory rule cannot see (a ``test_*.py`` at the repository root):
+    (:func:`shared.patch.patch_ops.is_test_path`) always applies so test paths
+    are excluded consistently. Ecosystem rules only add basename conventions
+    the directory rule cannot see (a ``test_*.py`` at the repository root):
 
     - ``pypi``  — ``test_*.py`` / ``*_test.py`` / ``conftest.py`` / ``tests.py``
     - ``npm``   — ``*.spec.{js,jsx,ts,tsx}`` / ``*.test.{js,jsx,ts,tsx}``,
@@ -75,8 +72,8 @@ def is_non_source_file(path: str, ecosystem: str) -> bool:
     Uses a single ecosystem-agnostic blacklist (:data:`NON_SOURCE_EXTENSIONS`
     and :data:`NON_SOURCE_NAMES`): a file is dropped only when it is an
     unambiguous docs/config/metadata artifact — release notes, changelogs,
-    READMEs, keystores. Runtime Spring XML is kept: benchmark evaluation
-    applies it, and tasks like uaa_795 carry the real fix there.
+    READMEs, keystores. Runtime XML files are kept because configuration XML
+    can carry the actual fix.
 
     Every other file (including a pypi project's ``.js``/``.css`` source, an
     npm package's ``.d.ts`` declarations, etc.) is kept, because real-world

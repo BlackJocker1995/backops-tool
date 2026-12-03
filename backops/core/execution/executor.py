@@ -88,7 +88,7 @@ class GroupApplyResult:
     the final file; ``per_op_violations[-1]`` holds violations no operator's
     added lines contain. ``applications`` records candidate application, never
     individual validation; ``check_status`` describes configured static group
-    checks, independently of submission and benchmark verification.
+    checks independently of submission.
     """
 
     ok: bool

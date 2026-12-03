@@ -1,8 +1,7 @@
 """Resolve the source patch for a backport target.
 
-The implementation lives in :mod:`shared.patch.source_patch`, which the
-baseline runners import as well. This module keeps the
-``backops.core.patch_resolver`` import path.
+The implementation lives in :mod:`shared.patch.source_patch`. This module keeps
+the ``backops.core.patch_resolver`` import path.
 """
 
 from __future__ import annotations

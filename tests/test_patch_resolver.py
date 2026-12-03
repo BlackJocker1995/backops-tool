@@ -90,12 +90,11 @@ class TestIsTestFile:
         assert is_test_file("foo.spec.js", "gem") is False
 
 
-class TestBenchmarkRuleAlignment:
-    """Extraction input filtering matches the benchmark test-file rule.
+class TestTestDirectoryRule:
+    """Extraction input filtering always drops test-directory paths.
 
-    The benchmark strips every file under a ``test``/``tests`` directory
-    from a predicted patch; the extraction input must drop the same paths
-    for any ecosystem value, so the two stages can never disagree.
+    Any file under a ``test``/``tests`` directory is dropped regardless of
+    the ecosystem value.
     """
 
     @pytest.mark.unit
@@ -106,7 +105,7 @@ class TestBenchmarkRuleAlignment:
             "test/path-reservations.js",
             "src/test/java/com/foo/BarTest.java",
             "pkg/tests/helper.ts",
-            "django/contrib/auth/tests/models.py",
+            "app/auth/tests/models.py",
         ],
     )
     def test_test_directory_segments_always_drop(self, path):
@@ -126,7 +125,7 @@ class TestIsNonSourceFile:
     @pytest.mark.parametrize(
         "path,expected",
         [
-            ("django/views/debug.py", False),
+            ("app/views/debug.py", False),
             ("lib/index.js", False),
             ("src/main/java/com/foo/Bar.java", False),
             ("docs/releases/1.6.6.txt", True),
@@ -134,7 +133,7 @@ class TestIsNonSourceFile:
             ("README.md", True),
             ("setup.cfg", True),
             ("src/main/resources/application.properties", True),
-            ("server/src/main/resources/login-ui.xml", False),
+            ("server/src/main/resources/security-config.xml", False),
             ("pom.xml", True),
             ("module-a/pom.xml", True),
             ("CHANGES", True),
@@ -167,7 +166,7 @@ class TestShouldDropFile:
 
     @pytest.mark.unit
     def test_keeps_source_file(self):
-        assert should_drop_file("django/views/debug.py", "pypi") is False
+        assert should_drop_file("app/views/debug.py", "pypi") is False
 
     @pytest.mark.unit
     def test_keeps_cross_language_source(self):
@@ -175,15 +174,12 @@ class TestShouldDropFile:
         be dropped just because the ecosystem whitelist would exclude it."""
         assert (
             should_drop_file(
-                "django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js",
+                "pkg/static/admin/js/widget.js",
                 "pypi",
             )
             is False
         )
-        assert (
-            should_drop_file("django/contrib/admin/static/admin/css/base.css", "pypi")
-            is False
-        )
+        assert should_drop_file("pkg/static/admin/css/base.css", "pypi") is False
 
 
 # ---------------------------------------------------------------------------
@@ -243,11 +239,11 @@ _SRC_HUNK = (
 )
 _JS_HUNK = (
     # A pypi project's admin JS — must be KEPT (the regression this fixes).
-    "diff --git a/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js "
-    "b/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js\n"
+    "diff --git a/pkg/static/admin/js/widget.js "
+    "b/pkg/static/admin/js/widget.js\n"
     "index 111..222 100644\n"
-    "--- a/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js\n"
-    "+++ b/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js\n"
+    "--- a/pkg/static/admin/js/widget.js\n"
+    "+++ b/pkg/static/admin/js/widget.js\n"
     "@@ -1,3 +1,3 @@\n"
     "     if (this.value === objId) {\n"
     "-        this.innerHTML = newRepr;\n"
@@ -270,7 +266,7 @@ _DOC_HUNK = (
     "--- a/docs/releases/1.6.6.txt\n"
     "+++ b/docs/releases/1.6.6.txt\n"
     "@@ -1,3 +1,3 @@\n"
-    " Django 1.6.6 release notes\n"
+    " Release 1.6.6 notes\n"
     "-==========================\n"
     "+==========================!\n"
 )
@@ -314,7 +310,7 @@ class TestFilterExcludedFiles:
         diff = _SRC_HUNK + _JS_HUNK + _DOC_HUNK
         filtered = filter_excluded_files(diff, "pypi")
         assert "views.py" in filtered
-        assert "RelatedObjectLookups.js" in filtered
+        assert "widget.js" in filtered
         assert "docs/releases/1.6.6.txt" not in filtered
 
     @pytest.mark.unit

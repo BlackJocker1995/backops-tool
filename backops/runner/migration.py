@@ -1,14 +1,12 @@
-"""Standalone patch-migration entry point, decoupled from the benchmark.
+"""Standalone patch-migration entry point.
 
-Unlike :func:`backops.runner.runner.run_instance`, this module does not read an
-instance YAML, touch ``BackportInstance``, or persist batch state.  It accepts a
-raw unified diff and a target git ref, builds an isolated worktree, runs the
-``BackopsPipeline``, and writes the resulting patch.
+Accepts a raw unified diff (or a source commit in the repository) and a target
+git ref, builds an isolated worktree, runs ``BackopsPipeline``, and optionally
+writes the resulting patch.
 
 ``BackopsPipeline.run()`` accepts any :class:`~backops.runner.pipeline.PipelineInput`
 (``instance_id``, ``source_patch``, ``source_commit``, ``ecosystem``), so a
-``types.SimpleNamespace`` is sufficient and no benchmark type is needed.
-Standalone migrations do not declare benchmark ecosystem test-path conventions.
+``types.SimpleNamespace`` is sufficient.
 """
 
 from __future__ import annotations
@@ -88,7 +86,7 @@ def run_migration(
             instance_id=instance_id,
             source_patch=patch,
             source_commit=source_commit,
-            ecosystem="",  # No benchmark ecosystem test-path conventions.
+            ecosystem="",  # No ecosystem-specific test-path conventions.
         )
         pipeline = BackopsPipeline(
             provider_config=provider_config,

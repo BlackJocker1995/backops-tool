@@ -66,7 +66,7 @@ def test_migration_request_supports_source_patch_resolution(
             assert "int value = 2;" in resolved
             # A standalone request must not infer Python name conventions;
             # the shared test-directory rule drops tests/ regardless of
-            # ecosystem (the benchmark strips such files at verification).
+            # ecosystem.
             assert "tests/test_module.py" not in resolved
             return PatchOutput(
                 unified_diff=resolved,

@@ -1,8 +1,7 @@
 """Per-file ``make <file>.o`` against a kernel worktree.
 
-Ported from ``backops-linux`` ``shared/kernel_build/compile.py``. A real-gcc
-authority check: make is ground truth — a healthy file always produces a
-``.o``, a broken one never does — so no diagnostic allowlist is needed. It
+A real-gcc check: make is the compiler authority — a healthy file produces a
+``.o``, a broken one does not — so no diagnostic allowlist is needed. It
 complements the Clang syntax-only analysis, which reports only the rule IDs
 in its tables and, under the fixed x86 configuration, has no compile command
 at all for ``arch/<other>/`` files.
@@ -43,14 +42,9 @@ patch causes in a header is shared by both runs and cancels. No residual
 means the candidate fails only in ways the pristine tree already fails
 (ancestor-Makefile per-object flags the single-file make never applies,
 ``CONFIG_WERROR`` on pristine code) — ``preexisting_head_failure``. A
-residual is reported as the patch's failure with its lines; ``backops-linux``
-instead fail-opens whenever the base fails, which also hides a
-patch-introduced error next to a pre-existing one.
-
-The ground-truth differential (*gt_file_content*) is offline evaluation only:
-a gate that cannot compile the official backport's own content has no
-authority to reject it (``gt_also_fails``). The generation pipeline never
-supplies it.
+residual is reported as the patch's failure with its lines, rather than
+failing open whenever the base fails (which would also hide a
+patch-introduced error next to a pre-existing one).
 """
 
 from __future__ import annotations
@@ -392,7 +386,6 @@ def compile_file(
     patched_content: str,
     arch: str = "x86",
     base_content: str | None = None,
-    gt_file_content: Callable[[str], str | None] | None = None,
     pristine_overlay: Callable[[], AbstractContextManager] | None = None,
 ) -> CompileResult:
     """Compile *file_path* (with *patched_content*) to ``.o`` out-of-tree.
@@ -411,8 +404,6 @@ def compile_file(
         arch: Kernel SRCARCH to build under.
         base_content: The file's pre-patch content — baseline for the
             differential; ``None`` disables it.
-        gt_file_content: Lazily maps ``file_path -> backport-commit content``
-            for the ground-truth differential; offline evaluation only.
         pristine_overlay: Produces a context manager that reverts every file
             the candidate touches to its pristine content for the base
             compile (``checks.pristine_tree_overlay``). Without it the base run
@@ -520,56 +511,7 @@ def compile_file(
             elapsed=result.elapsed,
             raw_errors=patched_diags,
         )
-    if result.ok:
-        return result
-    if gt_file_content is not None:
-        gt_content = gt_file_content(file_path)
-        # GT == pristine means the backport did not touch this file; the
-        # base compile already adjudicated that content.
-        if gt_content is not None and gt_content != base_content:
-            gt = _compile_once(
-                project_path,
-                file_path,
-                patched_content=gt_content,
-                arch=arch,
-                base_content=base_content,
-            )
-            if not gt.ok:
-                log.info(
-                    "compile fail-open file={} arch={} reason=gt_also_fails"
-                    " (ground truth also fails: {} error line(s))",
-                    file_path,
-                    arch,
-                    len(gt.errors),
-                )
-                return CompileResult(
-                    ok=True,
-                    fail_open=True,
-                    reason="gt_also_fails",
-                    arch=arch,
-                    elapsed=result.elapsed,
-                )
     return result
-
-
-def tree_content_provider(
-    project_path: Path, commit: str | None
-) -> Callable[[str], str | None] | None:
-    """``file_path -> content at *commit*`` via ``git show`` — the standard
-    ground-truth differential source. ``None`` when *commit* is falsy."""
-    if not commit:
-        return None
-
-    def _provide(file_path: str) -> str | None:
-        proc = subprocess.run(
-            ["git", "-C", str(project_path), "show", f"{commit}:{file_path}"],
-            capture_output=True,
-            text=True,
-            errors="replace",
-        )
-        return proc.stdout if proc.returncode == 0 else None
-
-    return _provide
 
 
 def _fail_open(file_path: str, arch: str, reason: str) -> CompileResult:
@@ -790,8 +732,7 @@ def _compile_once(
 
 
 def compile_record(result: CompileResult, file_path: str) -> dict[str, object]:
-    """Record of one file's object build — the compile-axis vocabulary every
-    consumer (check chain, run telemetry, Linux FL scoring) shares:
+    """Record of one file's object build:
     ``clean`` | ``fail_open`` (environmental skip, ``reason`` set) | ``failed``.
     """
     status = (
@@ -824,6 +765,5 @@ __all__ = [
     "compile_file",
     "compile_record",
     "residual_errors",
-    "tree_content_provider",
     "undeclared_identifiers",
 ]

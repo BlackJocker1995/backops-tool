@@ -81,7 +81,7 @@ def response_usage(response) -> TokenUsage:
             cached_input_tokens=get(metadata, "cached_content_token_count"),
             reasoning_output_tokens=get(metadata, "thoughts_token_count"),
         )
-    # mini-swe-agent chat messages retain the provider response under extra.
+    # Some chat response envelopes nest the provider response under extra.
     extra = get(response, "extra") or {}
     nested = get(extra, "response")
     return response_usage(nested) if nested is not None else TokenUsage.from_chat(None)

@@ -91,11 +91,6 @@ uv run backops migrate --source <commit> --target <branch> --provider openai --m
 Provider blocks: `openai`, any OpenAI-compatible server as `vllm`, `gemini`,
 `deepseek` and `glm`. `provider.yml.example` lists the fields of each.
 
-## Not included
-
-The BackportBench evaluation harness and the baseline runners are not part of
-this repository.
-
 ## License
 
 MIT

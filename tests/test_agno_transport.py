@@ -40,7 +40,7 @@ def test_actual_sdk_tool_dispatch_preserves_payload_and_usage(api, stream):
         "id": "resp_test",
         "object": "response",
         "created_at": 1,
-        "model": "gpt-5.6-luna",
+        "model": "gpt-5.4",
         "status": "completed",
         "output": [output_item],
         "usage": {
@@ -163,7 +163,7 @@ def test_actual_sdk_tool_dispatch_preserves_payload_and_usage(api, stream):
         models={"default": {"max_tokens": 1234, "enable_thinking": False}},
     )
     agent = create_tool_agent(
-        provider, "test" if api == "chat" else "5.6-luna", "Test", tools=[capture]
+        provider, "test" if api == "chat" else "5.4", "Test", tools=[capture]
     )
     with httpx.Client(transport=httpx.MockTransport(handle)) as http_client:
         agent.model.client = OpenAI(

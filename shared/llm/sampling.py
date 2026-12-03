@@ -1,4 +1,4 @@
-"""Sampling configuration shared by the Agno and mini-SWE runners."""
+"""Sampling configuration for model requests."""
 
 from types import SimpleNamespace
 from typing import Any
