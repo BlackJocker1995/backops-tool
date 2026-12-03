@@ -25,7 +25,7 @@ source commit or patch --> direct apply --------------------------> patch
   seccomp sandbox. It needs Linux on x86_64 or aarch64 with kernel 6.2 or newer
   (Landlock ABI 3) and `libseccomp.so.2`; a migration that reaches an LLM stage
   without them exits with an error. The deterministic stages have no such
-  requirement. Verified on Linux x86_64 only.
+  requirement.
 - The static checks after applying are optional. Each checker is found on
   `PATH` or under `$BACKOPS_TOOLS_DIR` (default
   `~/.local/share/backops-v2-tools`):
@@ -39,7 +39,7 @@ source commit or patch --> direct apply --------------------------> patch
 | Relocation by tree diff, all languages | GumTree and a JDK | `gumtree/<version>/`, `jdk/bin/java` |
 
 A changed file whose language has no checker available is listed as unchecked
-in the log and is not statically verified.
+in the log.
 
 ## Install
 
@@ -75,8 +75,8 @@ The repository is left untouched: the work happens in a temporary worktree that
 `--keep` preserves.
 
 Exit status: `0` when a patch was produced, `1` when the migration failed (git
-error, missing checker, sandbox unavailable, or a result that did not pass
-validation), `2` for a usage error.
+error, missing checker, sandbox unavailable, or no usable patch was produced),
+`2` for a usage error.
 
 ## LLM configuration
 
